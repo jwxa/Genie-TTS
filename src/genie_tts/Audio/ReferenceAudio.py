@@ -1,14 +1,14 @@
-from ..Utils.Utils import LRUCacheDict
-from ..Japanese.JapaneseG2P import japanese_to_phones
-from ..Utils.Constants import BERT_FEATURE_DIM
-from ..Audio.Audio import load_audio
-from ..ModelManager import model_manager
-
 import os
+from typing import Optional
+import logging
 import numpy as np
 import soxr
-from typing import Optional
 
+from ..Audio.Audio import load_audio
+from ..ModelManager import model_manager
+from ..Text import text_frontend
+from ..Utils.Utils import LRUCacheDict
+logger = logging.getLogger(__name__)
 
 class ReferenceAudio:
     _prompt_cache: dict[str, 'ReferenceAudio'] = LRUCacheDict(
@@ -53,9 +53,10 @@ class ReferenceAudio:
 
     def set_text(self, prompt_text: str) -> None:
         self.text = prompt_text
-        self.phonemes_seq = np.array([japanese_to_phones(prompt_text)], dtype=np.int64)
-        self.text_bert: Optional[np.ndarray] = np.zeros((self.phonemes_seq.shape[1], BERT_FEATURE_DIM),
-                                                        dtype=np.float32)
+        logger.info(f"prompt_text: {prompt_text}")
+        encoding = text_frontend.encode(prompt_text)
+        self.phonemes_seq = encoding.phoneme_ids
+        self.text_bert = encoding.text_bert
 
     @classmethod
     def clear_cache(cls) -> None:

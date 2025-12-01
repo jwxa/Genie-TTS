@@ -196,6 +196,39 @@ import genie_tts as genie
 genie.launch_command_line_client()
 ```
 
+### ⏯️ 命令行快速生成音频文件（本地模型示例）
+
+在未通过 pip 安装的情况下，可直接使用仓库源码 + 已有模型路径快速生成一段音频：
+
+```powershell
+# 1) 切换到仓库根目录并将 src 加入 PYTHONPATH
+cd D:\Code\Genie-TTS
+set PYTHONPATH=%cd%\src
+
+# 2) 启动 CLI
+python -m genie_tts.Main
+```
+
+进入 CLI 后依次输入（示例模型目录：`D:\Code\Genie-TTS\models\misono_mika`，请根据实际替换）：
+
+```
+/load misono_mika D:/Code/Genie-TTS/models/misono_mika
+/prompt D:/Code/Genie-TTS/models/misono_mika/prompt.wav 私も昔、これと似たようなの持ってたなぁ…。
+/say 欢迎使用 GENIE 生成测试音频 -o D:\Code\Genie-TTS\output.wav
+```
+
+```
+/load barbara D:/Code/Genie-TTS/models/barbara
+/prompt D:/Code/Genie-TTS/models/barbara/prompt.wav 说不定听到好听的歌，宝宝就不哭了。
+/say 这音乐真好听呢 -o D:\Code\Genie-TTS\output.wav
+```
+
+
+提示：
+- `/load` 只需首次指定路径；后续重启 CLI 可直接 `/load misono_mika` 复用缓存。
+- `/prompt` 建议使用模型目录内的参考音频与对应文本。
+- `/say` 可追加 `--play` 边播边生成，`-o` 指定保存路径。
+
 ## 📝 未来计划 (Roadmap)
 
 - [ ] **🌐 语言扩展**

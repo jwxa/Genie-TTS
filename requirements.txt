@@ -11,3 +11,9 @@ huggingface_hub[hf_xet]
 fastapi
 uvicorn[standard]
 pydantic
+annotated_doc
+pypinyin
+transformers
+torch
+requests
+opencc

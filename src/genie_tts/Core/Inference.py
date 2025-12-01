@@ -1,11 +1,15 @@
-import onnxruntime as ort
-import numpy as np
-from typing import List, Optional
+import logging
+import os
 import threading
+from typing import List, Optional
+
+import numpy as np
+import onnxruntime as ort
 
 from ..Audio.ReferenceAudio import ReferenceAudio
-from ..Japanese.JapaneseG2P import japanese_to_phones
-from ..Utils.Constants import BERT_FEATURE_DIM
+from ..Text import text_frontend
+
+logger = logging.getLogger(__name__)
 
 
 class GENIE:
@@ -21,8 +25,18 @@ class GENIE:
             stage_decoder: ort.InferenceSession,
             vocoder: ort.InferenceSession,
     ) -> Optional[np.ndarray]:
-        text_seq: np.ndarray = np.array([japanese_to_phones(text)], dtype=np.int64)
-        text_bert = np.zeros((text_seq.shape[1], BERT_FEATURE_DIM), dtype=np.float32)
+        logger.info(f"tts start, {text}")
+        encoding = text_frontend.encode(text)
+        text_seq: np.ndarray = encoding.phoneme_ids
+        text_bert = encoding.text_bert
+
+        logger.info(
+            "[Inference] text_len=%d seq_len=%d ref_seq=%s ref_text_bert=%s",
+            len(text),
+            text_seq.shape[1],
+            None if prompt_audio.phonemes_seq is None else prompt_audio.phonemes_seq.shape,
+            None if prompt_audio.text_bert is None else prompt_audio.text_bert.shape,
+        )
         semantic_tokens: np.ndarray = self.t2s_cpu(
             ref_seq=prompt_audio.phonemes_seq,
             ref_bert=prompt_audio.text_bert,

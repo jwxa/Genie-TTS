@@ -39,6 +39,11 @@ dependencies = [
     "fastapi",
     "uvicorn[standard]",
     "pydantic",
+    "pypinyin",
+    "transformers",
+    "torch",
+    "requests",
+    "opencc",
 ]
 
 [project.urls]
